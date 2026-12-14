@@ -7,6 +7,15 @@ Let's play some toys!
 
 Use Transform or Reverse for continuous playback. Pause, drag the timeline, or use the chevrons to move one stage at a time. The speed button cycles through 1×, ½× and ¼×. Drag the model to orbit. Scroll or pinch to zoom. Switch between English and Traditional Chinese without losing the pose. Keyboard shortcuts include Space, R, left and right arrows and Escape when the viewer has focus.
 
+![Mobile Suit](studio/pose-00.jpg)
+
+## Revised transformation
+
+Choose **Side** and **Hide detached wings** between steps 1 and 11 to inspect the knee carriage. Step 7 folds the inner frame independently of the shin cover. Step 8 returns the soles to level and closes the armor. Watch the rear of the forearm in step 9 to see the wrist rotate into the recess. The final wing positions follow the folded forearm mounts.
+
+![Raised shin covers](studio/pose-07.jpg)
+![Mobile Fortress](studio/pose-11.jpg)
+
 ## What to inspect
 
 The choreography follows the 11 panels on printed pages 14–15 of [Bandai's kit manual](https://manual.bandai-hobby.net/pdf/822.pdf). Append #0 through #11 to the local page URL to open a particular stop.
@@ -19,7 +28,13 @@ The choreography follows the 11 panels on printed pages 14–15 of [Bandai's kit
 | 9–10 | Rear or side | The hands curl inward and forearms fold. |
 | 11 | Front | Both wing assemblies return to the body. |
 
-This is an unofficial, stylized procedural model. Dimensions, intermediate paths and timings are estimates. The detached assemblies are staged in open space for inspection. Small connectors and internal mechanisms are simplified. The leg linkage telescopes and parts may overlap in motion. This viewer does not simulate physical clearances.
+This is an unofficial, stylized procedural model. Dimensions, intermediate paths and timings are estimates. The detached assemblies are staged in open space for inspection. Small connectors and internal mechanisms are simplified. The thigh and lower link keep fixed lengths. A sliding carriage separates the two knee axes. Some panels may still overlap during motion. This viewer does not simulate physical clearances.
+
+## Blender scene
+
+Open [MRX-009.blend](studio/MRX-009.blend) in Blender 5.3. The 24 fps timeline starts at frame 1 and has a marker for each of the eleven stops. Use the Outliner to select the named rigid assemblies. The standalone viewer and Blender share a procedural model. Blender contains baked local keyframes, so editing the viewer requires rebuilding the scene. There are no live Child Of switches or physics constraints.
+
+To regenerate the scene from the repository root, run `node studio/sample.cjs`, then `blender -b --python studio/assemble.py`. This replaces the generated scene and three previews. Keep hand edits in a separate copy.
 
 ## Development
 

@@ -5,12 +5,12 @@
 *{box-sizing:border-box}body{margin:0;color:#182333;font:14px system-ui,sans-serif;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,#fafaf8,#e1e6e7 65%,#c1cbd1);height:100dvh}
 canvas{position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
 header,footer{position:absolute;z-index:1;display:flex;align-items:center;justify-content:space-between;left:4%;right:4%;pointer-events:none}
-header{top:3%}footer{bottom:3%;flex-direction:column;gap:11px}
+header{top:3%}footer{bottom:2%;flex-direction:column;gap:11px}
 small,b{font:700 11px ui-monospace,monospace;letter-spacing:2px}h1{font-size:clamp(22px,3vw,36px);margin:3px 0;letter-spacing:-.055em}
 nav{display:flex;gap:5px}button,input{pointer-events:auto;cursor:pointer;accent-color:#bc3627}
 button{border:1px solid #1c293818;background:#ffffffa3;color:inherit;font:600 13px system-ui;border-radius:7px;padding:10px 14px}
 button:hover,button:focus-visible{outline:1px solid #344661}
-#go{background:#192535;color:white;min-width:116px}
+footer>button{font-size:11px;padding:5px 9px}#go{background:#192535;color:white;min-width:116px}
 #track{width:min(490px,94vw);margin:0;height:18px}
 #readout{display:flex;align-items:center;gap:12px;font-weight:600}b{color:#ab3221}
 aside{position:absolute;bottom:4%;left:4%;font-size:12px;color:#48535f;pointer-events:none}
@@ -32,8 +32,8 @@ const steps=[
  ['raise',3,'Swing the rear housing forward','翻轉背部裝甲，展開機首'],
  ['extend',1.5,'Extend the legs','拉開腿部關節'],
  ['unlock',1.2,'Lift the thigh panels','掀起大腿護板'],
- ['swing',2.4,'Swing the shins and feet forward','前翻小腿裝甲與腳掌'],
- ['land',2.9,'Fold the legs and seat the feet','折疊雙腿，收回腳掌'],
+ ['swing',2.4,'Fold the leg frame and raise the shin armor','屈膝折疊內骨架，翻起脛甲'],
+ ['land',2.9,'Seat the soles and lock the shin armor','放平腳掌，鎖定脛甲'],
  ['hands',2,'Tuck the hands away','收納雙手'],
  ['arms',2.1,'Fold the forearms','折起前臂'],
  ['dock',2.8,'Dock both wings','裝上兩側機翼']]
@@ -46,6 +46,13 @@ scene.add(new T.HemisphereLight(0xf6f8ff,0xe0d5cb,.96))
 function light(x,y,z,power,color){const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l)}
 light(-5,9,5,1.53,0xfff4df);light(6,4,-5,2.1,0xe3f3ff);light(3,2,6,.48,0xd1e7ff)
 const pose=build(T,scene)
+ const wings=['module.L','module.R'].map(n=>scene.getObjectByName(n))
+ const clear=document.createElement('button')
+ let isolate=false
+ if(document.querySelector){
+  document.querySelector('footer').append(clear)
+  clear.onclick=()=>{isolate=!isolate;dirty=true}
+ }
 const pad=document.createElement('canvas');pad.width=pad.height=256
 const ctx=pad.getContext('2d'),g=ctx.createRadialGradient(128,128,0,128,128,128)
 g.addColorStop(0,'#14203499');g.addColorStop(.48,'#25334455');g.addColorStop(1,'#26354900');ctx.fillStyle=g;ctx.fillRect(0,0,256,256)
@@ -56,10 +63,16 @@ onresize=size;size()
 function draw(){
  const snap=seq.sample(),f=snap.channels
  pose(f)
+ const staged=f.split===1&&f.dock===0
+ clear.style && (clear.style.visibility=staged?'visible':'hidden')
+ clear.textContent=isolate?(zh?'顯示分離的機翼':'Show detached wings'):(zh?'隱藏分離的機翼':'Hide detached wings')
+ for(const wing of wings)wing.visible=!(isolate&&staged)
  const top=$('series').closest('header').getBoundingClientRect().bottom, bottom=$('readout').getBoundingClientRect().top
- const available=Math.max(100,bottom-top-19),height=10.5+1.41*f.raise-1.68*f.land+.92*(f.swing-f.land)+.72*Math.sin(Math.PI*f.raise)
- const dist=Math.max(height*innerHeight/available,(9+6.65*f.split-4.15*f.dock)/camera.aspect)*2.02/zoom
- const cy=height*.47-.67*(f.swing-f.land)
+ const available=Math.max(100,bottom-top-19)
+ const hip=scene.getObjectByName('waist').position.y
+ const height=10.18+1.15*f.raise+hip-4.598+.86*Math.sin(Math.PI*f.raise)
+ const dist=Math.max(height*innerHeight/available,(isolate&&staged?8.1:9+7.37*f.split-4.61*f.dock)/camera.aspect)*2.02/zoom
+ const cy=height*.478
  camera.position.set(dist*Math.sin(yaw)*Math.cos(pitch),cy+dist*Math.sin(pitch),dist*Math.cos(yaw)*Math.cos(pitch))
  camera.lookAt(0,cy,0)
  camera.setViewOffset(innerWidth,innerHeight,0,(innerHeight-top-bottom)/2,innerWidth,innerHeight)
@@ -85,7 +98,7 @@ $('track').oninput=e=>{seq.seek(+e.target.value);dirty=true}
 function toggle(){if(seq.direction)seq.pause();else{if(seq.time===seq.duration)seq.seek(0);seq.play()}}
 const actions={go:toggle,rev:()=>{if(seq.direction<0)seq.pause();else if(seq.time>0)seq.play(-1)},prev:()=>seq.play(-1,true),next:()=>seq.play(1,true),
  speed:()=>{seq.speed=seq.speed===.25?1:seq.speed/2;$('speed').textContent=seq.speed+'×'},
- locale:()=>{zh=!zh;locale()},reset:()=>{yaw=.48;pitch=.19;zoom=1;seq.seek(0)}}
+ locale:()=>{zh=!zh;locale()},reset:()=>{yaw=.48;pitch=.19;zoom=1;isolate=false;seq.seek(0)}}
 for(const [id,a] of [['front',0],['side',Math.PI/2],['back',Math.PI]])actions[id]=()=>{yaw=a;pitch=.03}
 for(const id in actions)$(id).onclick=()=>{actions[id]();dirty=true}
 onkeydown=e=>{if(e.target.tagName==='INPUT'||(e.target.tagName==='BUTTON'&&e.code==='Space'))return

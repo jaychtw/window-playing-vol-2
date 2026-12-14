@@ -37,7 +37,13 @@ function build(T,scene){
  ring(waist,.77,1.18);vent(waist,0,-.018,.757,.55,.19)
  box(body,0,.88,0,1.85,1.8,1.31,slate,.09)
  for(let i=0;i<5;i++)box(body,0,i*.27,0,1.96,.16,1.4,coal)
- box(body,0,1.86,0,3.19,1.46,1.86,ink,.1,1.12)
+ // Split collar with an open central lift well.
+ for(const side of [-1,1]){
+ box(body,side*1.19,1.86,0,.945,1.46,1.86,ink,.074,1.12)
+ box(body,side*.717,1.926,-.33,.066,1.48,.15,steel)
+ }
+ box(body,0,1.85,-.886,1.5,1.479,.15,coal)
+ box(body,0,1.13,0,1.45,.12,1.69,coal)
  box(chest,0,1.39,1,.93,2,.46,blue,.045,1.27)
  for(const y of [.91,1.69])ring(chest,y,1.26)
  const bib=group(chest,0,2.53,1.04)
@@ -52,20 +58,31 @@ function build(T,scene){
  box(head,0,-.14,.75,.24,.265,.21,red,.027,1.25)
  box(head,0,.75,.65,.195,.51,.23,red)
  box(head,0,.86,.78,.111,.13,.03,amber)
- const pack=group(body,0,2.48,-.77)
- box(pack,0,-.76,-.6,1.64,1.84,1.19,coal,.085,1.12)
+ const pack=group(body,0,2.48,-.649)
+ for(const x of [-.75,.75])box(pack,x,-.76,-.6,.16,1.8,1.15,ink,.033)
+ box(pack,0,-1.505,-.6,1.54,.15,1.15,coal)
+ joint(pack,0,0,0,.153,1.61)
  box(pack,0,-.82,-1.19,1.28,1.35,.16,slate)
  for(let i=0;i<5;i++)box(pack,0,-.45-i*.17,-1.29,1,.055,.085,ink)
  const tower=group(pack,0,-1.48,-.59)
- box(tower,0,-.68,0,1.18,1.56,1.09,ink,.05,1.25)
+ const spire=plate(tower,0,0,0,[[-.59,.064],[.58,.064],[.52,-1.4],[.27,-1.61],[-.006,-1.61]],1.157,ink,.038)
+ spire.rotation.y=half
  box(tower,0,-.28,0,1.57,.25,1.2,red)
- box(tower,0,-.99,-.55,.75,.76,.13,slate)
- const nose=group(pack,0,-.24,-1.306)
+ box(tower,0,-.934,-.288,.77,1.136,.097,slate).rotation.x=.36
+ const nose=group(pack,0,-.24,-1.568)
  box(nose,0,-.36,-.18,1.188,.823,.431,red,.042,.72).rotation.x=.37
  box(nose,0,-1.09,-.11,1.316,.617,.389,red)
  box(nose,0,-1.651,-.051,1.171,.721,.268,slate,.04,1.18).rotation.x=.23
  box(nose,0,-.266,-.401,.368,.373,.041,bright)
- for(let s of [-1,1])box(tower,s*.492,-.842,-.569,.055,1.104,.068,amber)
+ for(let s of [-1,1])box(tower,s*.492,-.842,-.337,.055,1.104,.068,amber).rotation.x=.36
+ root.name='MRX-009'
+ for(const [key,obj] of Object.entries({waist,body,chest,head,bib,pack,tower,nose}))obj.name=key
+ for(const s of [-1,1]){
+ box(tower,s*.589,-.845,-.286,.048,1.383,.069,amber).rotation.x=.353
+ box(nose,s*.479,-.727,.069,.228,1.066,.29,red,.026,.4)
+ }
+ box(nose,0,.033,-.113,.681,.566,.255,red,.034,.619).rotation.x=.317
+ box(nose,0,.243,-.187,.283,.148,.13,slate)
  const moves=[]
  for(const s of [-1,1]){
  const side=(p,x=0,y=0,z=0)=>{let g=group(p,x*s,y,z);g.scale.x=s;return g}
@@ -75,6 +92,10 @@ function build(T,scene){
  disc(mask,.62,.33,.04,.162,.05,coal,'x')
  box(mask,.19,.392,.627,.31,.069,.04,0xff264c).rotation.z=.23
  box(mask,.228,.524,.62,.49,.1,.12,slate).rotation.z=.21
+ box(mask,.297,.715,.57,.361,.163,.237,ink,.028,.81).rotation.z=.21
+ box(mask,.45,.121,.587,.157,.458,.26,slate,.028,.77).rotation.z=.21
+ for(let i=0;i<3;i++)box(mask,.447,.069+i*.087,.728,.106,.035,.042,coal)
+ disc(mask,.657,.331,.04,.11,.044,steel,'x')
  const horn=group(mask,.06,.61,.697)
  plate(horn,0,0,0,[[-.078,0],[.095,0],[.039,1.22],[-.024,1.35]],.09,amber,.012)
  const skirt=side(waist,.98,.63,.93)
@@ -94,11 +115,13 @@ function build(T,scene){
  const collar=side(body,.62,2.69,0)
  box(collar,.932,0,0,1.91,.136,1.035,slate)
  box(collar,.92,-.061,.51,1.83,.057,.04,edge)
- const rear=side(pack)
+ box(collar,.98,.074,0,1.6,.034,.778,ink)
+ box(collar,1.611,.091,.36,.311,.032,.063,steel)
+ const rear=side(body,0,2.44,-.825)
  box(rear,.764,-.714,-.536,.46,1.4,1.02,slate)
  disc(rear,.69,-1.595,-.43,.252,.52,edge,'y',.34)
  disc(rear,.69,-1.871,-.43,.29,.04,coal,'y')
- box(tower,s*.606,-.9,.46,.058,.98,.078,amber)
+ box(tower,s*.582,-.81,.202,.058,.98,.078,slate)
  const arm=side(body,2.11,1.992,0)
  box(arm,0,0,0,1.07,.967,1.49,ink,.069,.83)
  box(arm,.04,.02,.732,.754,.724,.14,slate,.03,.84)
@@ -107,12 +130,23 @@ function build(T,scene){
  box(badge,0,0,0,1.29,.778,.158,slate)
  box(badge,0,0,.09,1.064,.506,.074,0xc39832)
  box(badge,0,0,.13,.96,.418,.042,amber)
+ for(let z of [-.559,.559])for(let y of [-.289,.289])disc(badge,0+z,y,.086,.038,.056,steel)
+ box(arm,0,.501,0,.69,.061,1.11,slate)
+ for(let i=0;i<3;i++)box(arm,.082,.539,i*.126-.36,.365,.018,.065,coal)
  const upper=group(arm,0,-.38,0)
  box(upper,0,-.563,0,.69,1.17,.778,edge,.047)
  for(let i=0;i<3;i++)box(upper,0,-.301-i*.282,0,.869,.227,.94,slate,.036,1.07)
  joint(upper,0,-1.24,0,.355,.902)
- const fore=group(upper,0,-1.24,0)
- box(fore,0,-.926,0,.967,1.37,1.01,ink,.066,.963)
+ const elbow=group(upper,0,-1.24,0)
+ box(elbow,0,-.191,0,.567,.395,.439,edge)
+ joint(elbow,0,-.331,0,.217,.83)
+ const fore=group(elbow,0,-.331,0)
+ for(const x of [-.462,.462]){
+ box(fore,x,-.875,0,.099,1.439,1.05,ink,.024)
+ box(fore,x*.92,-.839,-.251,.047,1.106,.078,steel)
+ }
+ box(fore,0,-.866,.453,.859,1.42,.112,ink)
+ box(fore,0,-.211,0,.886,.193,.966,coal)
  box(fore,0,-.93,.505,.82,1.11,.136,slate)
  for(const x of [-.171,.171])box(fore,x,-.955,.575,.284,.92,.046,ink)
  box(fore,.488,-.855,0,.107,.84,.626,coal)
@@ -120,9 +154,11 @@ function build(T,scene){
  const lid=group(fore,0,-.321,-.516)
  box(lid,0,-.596,0,.909,1.22,.1,slate)
  const cuff=group(fore,0,-1.56,0)
- box(cuff,0,0,0,.82,.348,.884,red)
- const face=group(cuff,0,-.169,0);face.rotation.x=half;vent(face,0,0,0,.78,.616,red)
- const fist=group(cuff,0,-.256,0)
+ for(const x of [-.464,.464])box(cuff,x,0,0,.075,.352,.994,red)
+ box(cuff,0,0,.457,.863,.349,.093,red)
+ const face=group(cuff,0,-.164,.489)
+ vent(face,0,-.469,0,.92,.937,red,8)
+ const fist=group(fore,0,-1.867,0)
  joint(fist,0,0,0,.156,.394)
  box(fist,0,-.33,0,.574,.547,.691,steel,.067)
  for(let i=0;i<4;i++){
@@ -130,23 +166,44 @@ function build(T,scene){
  box(digit,.008,-.095,0,.47,.22,.16,white)
  box(digit,-.193,.014,0,.16,.296,.16,steel)}
  box(fist,-.27,-.34,.286,.231,.401,.251,white).rotation.z=-.52
- const leg=side(waist,.916,0,0),thigh=group(leg)
+ const leg=side(waist,.867,0,0),thigh=group(leg)
  box(thigh,0,-.83,0,.949,1.41,1,edge,.054,.832)
  box(thigh,0,-.901,.51,.704,1.05,.086,slate)
  for(let i of [-1,1])box(thigh,i*.326,-.77,.569,.056,.959,.048,steel)
  const knee=group(thigh,0,-1.61,0)
  joint(knee,0,0,0,.367,1.16)
- const link=group(knee),shin=group(knee),foot=group(leg)
- box(link,0,-1.13,0,.64,2.22,.58,steel)
- for(let i=0;i<5;i++)box(link,0,-.45-i*.355,0,.776,.242,.694,edge)
- for(let x of [-.325,.325])disc(link,x,-1.15,-.296,.075,1.819,white,'y')
- joint(link,0,-1.985,0,.274,.827)
+ // Two knee axes, a guided slider and a rigid ankle carrier.
+ const rail=group(knee),link=group(rail),shin=group(knee),foot=group(link,0,-1.84,0)
+ box(knee,0,-.306,0,.689,.626,.52,slate)
+ for(const x of [-.29,.29]){
+ disc(rail,x,.388,0,.084,.844,steel,'y')
+ box(rail,x,.083,0,.144,.198,.243,coal)
+ }
+ joint(rail,0,0,0,.21,.831)
+ box(link,0,-.907,0,.568,1.656,.464,edge,.051)
+ for(let i=0;i<4;i++)box(link,0,-.39-i*.335,0,.74,.211,.587,slate)
+ for(const x of [-.314,.314]){
+ disc(link,x,-.899,-.286,.061,1.521,white,'y')
+ disc(link,x,-.547,-.286,.092,.724,coal,'y')
+ box(link,x,-.943,.192,.104,1.197,.211,steel)
+ }
+ joint(link,0,-1.57,0,.222,.811)
+ const hinge=group(knee)
+ for(let x of [-.433,.433]){
+ box(hinge,x,0,.414,.105,.128,.879,edge)
+ disc(hinge,x,0,.837,.111,.144,steel,'x')
+ }
  const tab=group(thigh,0,-1.308,.558)
  box(tab,0,-.59,0,.638,1.256,.128,blue)
  box(shin,0,-1.48,.46,1.152,2.401,.741,ink,.06,.833)
  box(shin,0,-.67,.601,1.257,1.409,.86,coal,.067,1.077)
  box(shin,0,-.52,1.05,1.04,1.32,.238,slate,.047,1.19).rotation.x=-.16
  box(shin,0,-.549,1.149,.859,1.14,.126,ink,.036,1.211).rotation.x=-.16
+ for(let ix of [-1,1]){
+  const cheek=group(shin,.513*ix,-1.243,.725)
+  box(cheek,0,0,0,.227,.834,.371,slate,.045,.89).rotation.z=-ix*.149
+  for(let n=0;n<3;n++)box(cheek,0,.056-n*.104,.192,.143,.045,.041,coal)
+ }
  box(shin,0,-1.877,.82,.81,1.378,.177,ink,.05,.75)
  for(let x of [-1,1]){
  const bevel=group(shin,x*.527,-.671,.5)
@@ -155,7 +212,15 @@ function build(T,scene){
  }
  box(shin,0,-2.344,.927,.597,.324,.055,amber)
  box(shin,0,-2.173,.961,.376,.148,.033,ink)
+ for(let x of [-1,1]){
+ box(shin,x*.396,-1.776,.912,.035,.583,.034,edge)
+ box(shin,x*.486,-.33,1.158,.066,.366,.045,edge)
+ disc(shin,x*.624,-.33,.592,.12,.137,slate,'x')
+ disc(shin,x*.701,-.33,.592,.069,.035,steel,'x')
+ }
  const sole=group(foot)
+ for(let i=0;i<7;i++)box(sole,0,-.62,-.617+i*.356,1.277,.043,.212,0x85251f)
+
  box(sole,0,-.487,.516,1.511,.271,2.81,red,.044,.982)
  box(sole,0,-.245,.468,1.439,.368,2.573,ink,.071,.885)
  box(sole,0,-.192,1.34,1.31,.463,.976,slate,.05,.859).rotation.x=.296
@@ -176,57 +241,75 @@ function build(T,scene){
  blade(wing,ink,.145)
  const outer=blade(wing,slate,.034);outer.scale.set(.876,.899,1);outer.position.x=.08
  for(let i=0;i<3;i++)box(wing,.11,.57+i*.145,0,.03,.046,1.35,coal)
- const adaptor=group(root)
+ const adaptor=group(module)
+ const mount=group(fore,0,-.84,-.762)
+ box(mount,0,0,.152,.444,.415,.294,slate)
+ box(mount,0,0,.038,.319,.31,.137,steel)
+ const label=s>0?'L':'R'
+ for(const [key,obj] of Object.entries({horn,collar,arm,upper,elbow,fore,lid,cuff,fist,face,leg,thigh,knee,rail,link,hinge,shin,tab,foot,module,wing,fin,adaptor,mount,skirt}))obj.name=key+'.'+label
  box(adaptor,0,0,0,.143,.756,.155,steel)
  for(let j of [-1,1])disc(adaptor,0,j*.329,0,.118,.518,steel,'x')
  moves.push((f)=>{
  const {split:a,release:b,fold:c,raise:d,extend:e,unlock:h,swing:i,land:j,hands:k,arms:l,dock:m}=f
- const rot=1.326*j,stretch=.288*e*(1-j)
- thigh.rotation.x=-rot;knee.position.y=-1.61-stretch
- knee.rotation.x=rot
- tab.position.z=.558-.365*j;tab.rotation.x=-half*h+1.84*j
- shin.rotation.x=-half*(i-j)
- shin.position.set(0,-.233*e*(1-j)-.07*j,.287*e+.42*i-.601*j)
- const dz=1.61*Math.sin(rot),dy=-(1.61+stretch)*Math.cos(rot)
- foot.position.set(0,-3.956-.39*e+1.697*j+ .264*(i-j),3.096*i*(1-j)-.177*j)
- foot.rotation.x=-half*(i-j)
- const gap=dy-foot.position.y,diff=dz-foot.position.z
- link.rotation.x=Math.atan2(diff,gap)
- link.scale.y=Math.hypot(diff,gap)/2.32
- horn.rotation.z=-.84+.634*b
- collar.rotation.z=.197+1.376*c
+ const bend=phase(i,.34,1),seat=phase(j,0,.74),lock=phase(j,.42,1)
+ const hip=1.422*bend,ankle=.923*bend,shoe=-1.53*phase(i,.16,.98)*(1-seat)
+ thigh.rotation.x=-hip
+ knee.rotation.x=hip
+ rail.position.y=-.506-.436*e
+ link.rotation.x=ankle
+ foot.rotation.x=shoe-ankle
+ // Maintain contact at both endpoints. Lift the heel clear during the fold.
+ const rise=.48*Math.sin(-shoe)+.24*Math.sin(pi*i)
+ waist.position.y=.642+1.61*Math.cos(hip)-rail.position.y+1.84*Math.cos(ankle)+rise
+ tab.rotation.x=-half*h+1.736*bend
+ tab.position.z=.558-.361*bend
+ hinge.position.y=.204*e-.239*lock;hinge.position.z=.46*e+.38*phase(i,0,.38)-.672*lock-.84
+ shin.rotation.x=-half*(phase(i,0,.51)-lock)
+ shin.position.set(0,.204*e-.239*lock,.46*e+.38*phase(i,0,.38)-.672*lock)
+ horn.rotation.z=-.84+.711*phase(b,0,.48)
+ collar.rotation.z=.197+1.376*phase(c,.13,.81)-.122*d
  skirt.position.z=.93+.234*b
- upper.rotation.x=-.08-.174*l
- fore.rotation.x=-1.128*l
- lid.rotation.x=.836*Math.sin(pi*l)
- cuff.position.y=-1.56+.177*k
- fist.position.z=-.709*phase(k,.2,.7)+.411*phase(k,.7,1)
- fist.position.y=-.256+.671*phase(k,.37,1)
- fist.rotation.x=2.55*k
- // Exploded staging keeps detached parts visible while the torso shortens.
- const out=phase(a,0,.32),separate=phase(a,.24,.82),turn=phase(a,.53,1)
- const u=phase(m,0,.78),v=phase(m,.74,1)
- module.position.set(3.053+1.32*out+(s*4.09-4.373)*separate+s*(-1.992*u),
- 5.104+s*.222+.66*out+s*1.71*Math.sin(separate*pi)+(.18-s*.222)*separate-1.51*j+.33*v,
- .12-3.87*Math.sin(separate*pi)*(s<0?1:0)-.593*separate+1.04*u)
+ const curl=phase(k,.22,.79),open=phase(k,0,.28)-phase(k,.79,1)
+ upper.rotation.x=-.08-.224*phase(l,.05,.92)
+ elbow.rotation.x=-.706*phase(l,0,.74)
+ fore.rotation.x=-.561*phase(l,.35,1)
+ lid.rotation.x=1.184*open
+ cuff.position.y=-1.56-.16*open
+ fist.position.z=-.158*open
+ fist.position.y=-1.867-.29*open+.506*phase(k,.74,1)
+ fist.rotation.x=pi*curl
+ face.rotation.x=pi-half*phase(k,.78,1)
+ // Shield A crosses behind the torso, B stays on the left.
+ const out=phase(a,0,.24),separate=phase(a,.22,.82),turn=phase(a,.68,1)
+ const u=phase(m,0,.89),v=phase(m,.78,1)
+ fore.updateWorldMatrix(true,false)
+ const start=fore.localToWorld(new T.Vector3(.906,-.855,0))
+ start.x=Math.abs(start.x)
+ const target=mount.getWorldPosition(new T.Vector3())
+ const lift=s<0?1:-1
+ module.position.set(start.x+(4.28-start.x)*out+(s*4.28-4.28)*separate,
+  start.y+lift*(.219+1.06*Math.sin(pi*separate))+(5.51-start.y)*separate,
+  start.z*(1-separate)-(s<0?4.45*Math.sin(pi*separate):0)-1.52*separate)
+ module.position.lerp(target,u)
+ module.position.y-=.259*u+.124*(u-v)
  module.rotation.y=s<0?pi*separate:0
- fin.rotation.z=s>0?pi*turn:pi
- wing.rotation.z=s>0?-half*turn:pi+half*turn
+ fin.rotation.z=s<0?-pi*turn:pi
+ wing.rotation.z=s<0?-half*turn:pi+half*turn
  wing.position.x=-.227+.34*turn
- adaptor.position.copy(module.position);adaptor.position.x-=s*.409
- adaptor.position.y-=.522;adaptor.rotation.x=half*m
+ adaptor.position.set(-.391,.044,0)
+ adaptor.rotation.x=half*m
  })
  }
  const phase=(x,a,b)=>{let t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)}
  return f=>{
- waist.position.y=4.58+.39*f.extend-1.697*f.land
+ waist.position.y=4.598
  body.position.y=1+.372*f.raise
- chest.position.z=.32*f.release+.241*f.raise
+ chest.position.z=.32*phase(f.release,.3,.88)+.241*f.raise
  chest.position.y=-.49*f.raise
- head.position.y=2.94-.48*f.release-1.212*f.fold;head.position.z=-.77*f.fold
- bib.rotation.x=.2*f.release-1.61*f.raise;bib.position.z=1.04-1.211*f.raise
+ head.position.y=2.94-.39*phase(f.release,.47,1)-1.244*f.fold;head.position.z=-.226*f.fold
+ bib.rotation.x=.2*f.release-1.61*f.raise;bib.position.z=1.04-1.299*f.raise
  pack.rotation.x=pi*phase(f.raise,.04,.89)
- tower.rotation.x=.29*Math.sin(f.raise*pi)-.205*f.raise
+ tower.rotation.x=.29*Math.sin(f.raise*pi)-.211*f.raise
  moves.forEach(fn=>fn(f))
  }
 }

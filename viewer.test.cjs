@@ -32,3 +32,23 @@ test('transport buttons, stage labels, speed, reset and locale',()=>{
  assert.equal(get('label').textContent,'機動堡壘')
  get('reset').onclick();assert.equal(seq.time,0)
 })
+test('shield seam, fixed lengths, wrist closure and mount alignment',()=>{
+ const part=n=>scene.getObjectByName(n)
+ const pos=n=>part(n).getWorldPosition(new T.Vector3())
+ sample(0)
+ const a=pos('module.R'),b=pos('module.L')
+ assert.ok(a.x>2.8 && Math.abs(a.x-b.x)<1e-6 && Math.abs(a.z-b.z)<1e-6)
+ assert.ok(Math.abs(a.y-b.y-.438)<1e-6)
+ for(let n=0;n<=80;n++){
+  sample(n*seq.duration/80)
+  for(const side of ['.L','.R']){
+   assert.ok(Math.abs(pos('foot'+side).distanceTo(pos('rail'+side))-1.84)<1e-6)
+   assert.ok(Math.abs(pos('knee'+side).distanceTo(pos('thigh'+side))-1.61)<1e-6)
+  }
+ }
+ for(const side of ['.L','.R']){
+  assert.ok(Math.abs(part('fist'+side).rotation.x-Math.PI)<1e-6)
+  assert.ok(Math.abs(pos('module'+side).distanceTo(pos('mount'+side))-.259)<1e-6)
+  assert.ok(Math.abs(pos('foot'+side).y-.642)<1e-6)
+ }
+})
