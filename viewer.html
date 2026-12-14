@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Window Playing · Vol. II</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#182333;font:14px system-ui,sans-serif;overflow:hidden;background:radial-gradient(ellipse at 52% 42%,#fafaf8,#e1e6e7 65%,#c1cbd1);height:100dvh}
+canvas{position:absolute;inset:0;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+header,footer{position:absolute;z-index:1;display:flex;align-items:center;justify-content:space-between;left:4%;right:4%;pointer-events:none}
+header{top:3%}footer{bottom:3%;flex-direction:column;gap:11px}
+small,b{font:700 11px ui-monospace,monospace;letter-spacing:2px}h1{font-size:clamp(22px,3vw,36px);margin:3px 0;letter-spacing:-.055em}
+nav{display:flex;gap:5px}button,input{pointer-events:auto;cursor:pointer;accent-color:#bc3627}
+button{border:1px solid #1c293818;background:#ffffffa3;color:inherit;font:600 13px system-ui;border-radius:7px;padding:10px 14px}
+button:hover,button:focus-visible{outline:1px solid #344661}
+#go{background:#192535;color:white;min-width:116px}
+#track{width:min(490px,94vw);margin:0;height:18px}
+#readout{display:flex;align-items:center;gap:12px;font-weight:600}b{color:#ab3221}
+aside{position:absolute;bottom:4%;left:4%;font-size:12px;color:#48535f;pointer-events:none}
+@media(max-width:1050px){aside{display:none}}
+@media(max-width:740px){header{flex-direction:column;text-align:center;gap:7px;top:12px}button{padding:9px 10px;font-size:12px}footer{bottom:13px;gap:7px}#go{min-width:93px}}
+@media(max-height:565px){header{flex-direction:row;top:6px}small,h1,aside{display:none}footer{bottom:6px;gap:3px}button{padding:6px 10px}header{justify-content:center}}
+</style>
+<header><div><small id="series"></small><h1>MRX-009 Psycho Gundam</h1></div><nav><button id="front"></button><button id="side"></button><button id="back"></button><button id="reset"></button><button id="locale"></button></nav></header>
+<footer><div id="readout"><b id="number"></b><span id="label"></span></div>
+<datalist id="marks"></datalist><input list="marks" id="track" type="range" min="0" step="any">
+<nav><button id="prev">❮</button><button id="rev"></button><button id="go"></button><button id="next">❯</button><button id="speed">1×</button></nav></footer>
+<aside id="hint"></aside>
+<script src="runtime.js"></script>
+<script>
+const steps=[
+ ['split',3.6,'Split shield into wings','分離盾牌，展開機翼'],
+ ['release',1.7,'Close the crest and release the chest','收攏天線，拉開胸甲'],
+ ['fold',1.6,'Stow the head and fold the collar','收納頭部，豎起肩板'],
+ ['raise',3,'Swing the rear housing forward','翻轉背部裝甲，展開機首'],
+ ['extend',1.5,'Extend the legs','拉開腿部關節'],
+ ['unlock',1.2,'Lift the thigh panels','掀起大腿護板'],
+ ['swing',2.4,'Swing the shins and feet forward','前翻小腿裝甲與腳掌'],
+ ['land',2.9,'Fold the legs and seat the feet','折疊雙腿，收回腳掌'],
+ ['hands',2,'Tuck the hands away','收納雙手'],
+ ['arms',2.1,'Fold the forearms','折起前臂'],
+ ['dock',2.8,'Dock both wings','裝上兩側機翼']]
+const seq=new Sequence(steps.map(([id,seconds])=>({id,seconds})))
+const $=id=>document.getElementById(id),T=THREE,scene=new T.Scene(),camera=new T.PerspectiveCamera(30,1,.1,180)
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+renderer.outputEncoding=T.sRGBEncoding;renderer.setPixelRatio(Math.min(devicePixelRatio,2))
+const canvas=renderer.domElement;document.body.append(canvas)
+scene.add(new T.HemisphereLight(0xf6f8ff,0xe0d5cb,.96))
+function light(x,y,z,power,color){const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l)}
+light(-5,9,5,1.53,0xfff4df);light(6,4,-5,2.1,0xe3f3ff);light(3,2,6,.48,0xd1e7ff)
+const pose=build(T,scene)
+const pad=document.createElement('canvas');pad.width=pad.height=256
+const ctx=pad.getContext('2d'),g=ctx.createRadialGradient(128,128,0,128,128,128)
+g.addColorStop(0,'#14203499');g.addColorStop(.48,'#25334455');g.addColorStop(1,'#26354900');ctx.fillStyle=g;ctx.fillRect(0,0,256,256)
+const shadow=new T.Mesh(new T.PlaneGeometry(8,5),new T.MeshBasicMaterial({map:new T.CanvasTexture(pad),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;scene.add(shadow)
+let yaw=.48,pitch=.19,zoom=1,zh=navigator.language.startsWith('zh'),dirty=true,last=0
+function size(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;dirty=true}
+onresize=size;size()
+function draw(){
+ const snap=seq.sample(),f=snap.channels
+ pose(f)
+ const top=$('series').closest('header').getBoundingClientRect().bottom, bottom=$('readout').getBoundingClientRect().top
+ const available=Math.max(100,bottom-top-19),height=10.5+1.41*f.raise-1.68*f.land+.92*(f.swing-f.land)+.72*Math.sin(Math.PI*f.raise)
+ const dist=Math.max(height*innerHeight/available,(9+6.65*f.split-4.15*f.dock)/camera.aspect)*2.02/zoom
+ const cy=height*.47-.67*(f.swing-f.land)
+ camera.position.set(dist*Math.sin(yaw)*Math.cos(pitch),cy+dist*Math.sin(pitch),dist*Math.cos(yaw)*Math.cos(pitch))
+ camera.lookAt(0,cy,0)
+ camera.setViewOffset(innerWidth,innerHeight,0,(innerHeight-top-bottom)/2,innerWidth,innerHeight)
+ renderer.render(scene,camera)
+ const i=snap.boundary>0&&!snap.direction?snap.boundary-1:steps.findIndex(a=>a[0]===snap.step)
+ $('track').value=seq.time
+ $('number').textContent=String(snap.boundary===0?0:i+1).padStart(2,'0')+' / 11'
+ $('label').textContent=seq.time===0?(zh?'機動戰士':'Mobile Suit'):seq.time===seq.duration?(zh?'機動堡壘':'Mobile Fortress'):steps[i][zh?3:2]
+ $('go').textContent=seq.direction?(zh?'暫停':'Pause'):seq.time===seq.duration?(zh?'重新播放':'Replay'):(zh?'變形':'Transform')
+ dirty=false
+}
+function locale(){
+ document.documentElement.lang=zh?'zh-Hant':'en'
+ const copy={series:['WINDOW PLAYING  ·  VOL. II','櫥窗玩趣  ·  第二集'],locale:['繁','EN'],front:['Front','正面'],side:['Side','側面'],back:['Rear','背面'],reset:['Reset','重設'],rev:['Reverse','逆變形'],hint:['Drag to orbit · Scroll or pinch to zoom','拖曳旋轉 · 滾輪或雙指縮放']}
+ for(let id in copy)$(id).textContent=copy[id][+zh]
+ for(let [id,en,tw] of [['prev','Previous step','上一步'],['next','Next step','下一步'],['track','Transformation','變形進度'],['speed','Playback speed','播放速度']]){
+ $(id).title=zh?tw:en;$(id).setAttribute('aria-label',$(id).title)}
+ dirty=true}
+locale()
+$('track').max=seq.duration
+$('marks').innerHTML=seq.marks.map(t=>'<option value="'+t+'"></option>').join('')
+$('track').oninput=e=>{seq.seek(+e.target.value);dirty=true}
+function toggle(){if(seq.direction)seq.pause();else{if(seq.time===seq.duration)seq.seek(0);seq.play()}}
+const actions={go:toggle,rev:()=>{if(seq.direction<0)seq.pause();else if(seq.time>0)seq.play(-1)},prev:()=>seq.play(-1,true),next:()=>seq.play(1,true),
+ speed:()=>{seq.speed=seq.speed===.25?1:seq.speed/2;$('speed').textContent=seq.speed+'×'},
+ locale:()=>{zh=!zh;locale()},reset:()=>{yaw=.48;pitch=.19;zoom=1;seq.seek(0)}}
+for(const [id,a] of [['front',0],['side',Math.PI/2],['back',Math.PI]])actions[id]=()=>{yaw=a;pitch=.03}
+for(const id in actions)$(id).onclick=()=>{actions[id]();dirty=true}
+onkeydown=e=>{if(e.target.tagName==='INPUT'||(e.target.tagName==='BUTTON'&&e.code==='Space'))return
+const id={Space:'go',ArrowLeft:'prev',ArrowRight:'next',Escape:'reset',KeyR:'rev'}[e.code];if(id){e.preventDefault();$(id).click()}}
+const fingers=new Map(),clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
+function span(){const [a,b]=fingers.values();return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);fingers.set(e.pointerId,e)}
+canvas.onlostpointercapture=e=>fingers.delete(e.pointerId)
+canvas.onpointermove=e=>{const o=fingers.get(e.pointerId);if(!o)return
+const d=fingers.size===2?span():0;fingers.set(e.pointerId,e)
+if(d)zoom=clamp(zoom*span()/d,.5,3.5)
+else{yaw-=(e.clientX-o.clientX)*.009;pitch=clamp(pitch+(e.clientY-o.clientY)*.009,-1.48,1.48)}dirty=true}
+canvas.onwheel=e=>{e.preventDefault();zoom=clamp(zoom*Math.exp(-e.deltaY*.001),.5,3.5);dirty=true}
+function frame(t){if(seq.direction){seq.tick(Math.min(.08,(t-last)/1000));dirty=true}last=t;if(dirty)draw();requestAnimationFrame(frame)}
+const start=Number(location.hash.slice(1));if(Number.isInteger(start)&&seq.marks[start]!=null)seq.seek(seq.marks[start])
+requestAnimationFrame(frame)
+</script></html>
