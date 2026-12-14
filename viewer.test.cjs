@@ -42,13 +42,30 @@ test('shield seam, fixed lengths, wrist closure and mount alignment',()=>{
  for(let n=0;n<=80;n++){
   sample(n*seq.duration/80)
   for(const side of ['.L','.R']){
-   assert.ok(Math.abs(pos('foot'+side).distanceTo(pos('rail'+side))-1.84)<1e-6)
-   assert.ok(Math.abs(pos('knee'+side).distanceTo(pos('thigh'+side))-1.61)<1e-6)
+   assert.ok(Math.abs(pos('foot'+side).distanceTo(pos('rail'+side))-1.594)<1e-6)
+   assert.ok(Math.abs(pos('knee'+side).distanceTo(pos('thigh'+side))-2.1)<1e-6)
   }
  }
  for(const side of ['.L','.R']){
   assert.ok(Math.abs(part('fist'+side).rotation.x-Math.PI)<1e-6)
   assert.ok(Math.abs(pos('module'+side).distanceTo(pos('mount'+side))-.259)<1e-6)
-  assert.ok(Math.abs(pos('foot'+side).y-.642)<1e-6)
+  assert.ok(Math.abs(pos('foot'+side).y-.85)<1e-6)
+ }
+})
+test('blueprint landmarks and bilateral alignment at all manual stops',()=>{
+ const pos=name=>scene.getObjectByName(name).getWorldPosition(new T.Vector3())
+ sample(0)
+ for(const [id,z] of [['thigh.L',2.02],['knee.R',1.18],['foot.L',.34],['arm.R',3.22],['Bezel 1.325',2.95],['Bezel 0.65',2.68],['Bezel 0.975',2.41]]){
+  assert.ok(Math.abs(pos(id).y*.4-z)<.002,id)
+ }
+ for(const t of seq.marks){
+  sample(t)
+  for(const id of ['foot','knee','horn','fore','fist','collar','arm','shin']){
+    const a=pos(id+'.L'),b=pos(id+'.R')
+    b.x=-b.x
+    assert.ok(a.distanceTo(b)<1e-6,id)
+  }
+  const tip=s=>scene.getObjectByName('collar.'+s).localToWorld(new T.Vector3(1.88,0,0))
+  assert.ok(Math.abs(tip('L').y-tip('R').y)<1e-6)
  }
 })

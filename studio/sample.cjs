@@ -15,7 +15,7 @@ scene.traverse(o=>{
  ids.set(g,geos.length)
  geos.push({v:Array.from(g.attributes.position.array),f:g.index?Array.from(g.index.array):null})
  }
- d.geo=ids.get(g);d.color=o.material.color.toArray()
+ d.geo=ids.get(g);d.color=o.material.color.toArray();d.pbr=[o.material.metalness,o.material.roughness,o.material.emissiveIntensity]
  }
  parts.push(d);objects.push(o)
 })

@@ -9,6 +9,14 @@ Use Transform or Reverse for continuous playback. Pause, drag the timeline, or u
 
 ![Mobile Suit](studio/pose-00.jpg)
 
+## Revision 3 · Orthographic study
+
+[Front](studio/Front.jpg) · [Side](studio/Profile.jpg) · [Rear](studio/Rear.jpg) · [Revision 2](https://github.com/jaychtw/window-playing-vol-2/tree/2c9b3e34664c6ad54c369875825ccb6b7f528915)
+
+The supplied three-view sheets guide the silhouette and surface details. The metric Blender scene uses a 1:10 model scale with the V-fin tips at approximately 4.18 m in the initial pose. The browser uses 0.4 m per scene unit. Shoulder joint centers take priority over the conflicting outer-width measurements. Mirrored groups share geometry and material definitions. The three orthographic cameras and the inspection camera are included in the Blender file.
+
+The revised helmet, shoulder plates, chest, rear skirt, backpack, hands, shin shells, wedge feet and shield retain the original 11 stops. The red and gold accents, slate blue armor, black panels and emissive pink sensors use the supplied color values. Browser lighting differs from the Cycles previews.
+
 ## Revised transformation
 
 Choose **Side** and **Hide detached wings** between steps 1 and 11 to inspect the knee carriage. Step 7 folds the inner frame independently of the shin cover. Step 8 returns the soles to level and closes the armor. Watch the rear of the forearm in step 9 to see the wrist rotate into the recess. The final wing positions follow the folded forearm mounts.

@@ -70,7 +70,7 @@ function draw(){
  const top=$('series').closest('header').getBoundingClientRect().bottom, bottom=$('readout').getBoundingClientRect().top
  const available=Math.max(100,bottom-top-19)
  const hip=scene.getObjectByName('waist').position.y
- const height=10.18+1.15*f.raise+hip-4.598+.86*Math.sin(Math.PI*f.raise)
+ const height=10.48+.88*f.raise+hip-5.05+.86*Math.sin(Math.PI*f.raise)
  const dist=Math.max(height*innerHeight/available,(isolate&&staged?8.1:9+7.37*f.split-4.61*f.dock)/camera.aspect)*2.02/zoom
  const cy=height*.478
  camera.position.set(dist*Math.sin(yaw)*Math.cos(pitch),cy+dist*Math.sin(pitch),dist*Math.cos(yaw)*Math.cos(pitch))
