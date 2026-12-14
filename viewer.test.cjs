@@ -1,0 +1,34 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs')
+const T=require('./three.min.js'),html=fs.readFileSync('index.html','utf8')
+const [vendor,app]=html.split('<script>').slice(1).map(s=>s.split('</script>')[0])
+const nodes={},get=id=>nodes[id]??={closest:()=>get('head'),getBoundingClientRect:()=>({bottom:91,top:701}),setAttribute(){}}
+let frames=0,callback
+T.WebGLRenderer=class{domElement={};setPixelRatio(){}setSize(){}render(scene,camera){scene.updateMatrixWorld();camera.updateMatrixWorld();frames++}}
+const doc={getElementById:get,body:{append(){}},documentElement:{},createElement:()=>({getContext:()=>({createRadialGradient:()=>({addColorStop(){}}),fillRect(){}})})}
+const env={THREE:T,document:doc,navigator:{language:'en'},devicePixelRatio:1,innerWidth:1100,innerHeight:800,requestAnimationFrame:f=>callback=f,location:{hash:''}}
+const {seq,draw,scene,camera}=new Function(...Object.keys(env),vendor.slice(vendor.indexOf('// Window Playing · Vol. II'))+'\n'+app+'\nreturn {seq,draw,scene,camera}')( ...Object.values(env))
+function sample(t){
+ seq.seek(t);draw()
+ const result=[]
+ scene.traverse(o=>{if(o.isMesh)result.push(...o.matrixWorld.elements)})
+ assert.ok(result.length>300*16&&result.every(Number.isFinite))
+ return result
+}
+test('all steps and intermediate transforms survive arbitrary scrubbing',()=>{
+ const samples=seq.marks.flatMap((t,i)=>i?[t,(t+seq.marks[i-1])/2]:[0])
+ const poses=samples.map(sample)
+ assert.equal(new Set(poses.map(JSON.stringify)).size,samples.length)
+ for(let i=samples.length-1;i>=0;i--)assert.deepEqual(sample(samples[i]),poses[i])
+})
+test('transport buttons, stage labels, speed, reset and locale',()=>{
+ get('reset').onclick();callback(0);get('next').onclick()
+ for(let i=1;i<60;i++)callback(i*80)
+ assert.equal(seq.time,seq.marks[1]);assert.equal(get('number').textContent,'01 / 11')
+ get('locale').onclick();get('speed').onclick();draw()
+ assert.match(get('label').textContent,/盾/);assert.equal(seq.speed,.5)
+ get('go').onclick();callback(5000);get('go').onclick();assert.equal(seq.direction,0)
+ get('rev').onclick();assert.equal(seq.direction,-1)
+ get('track').oninput({target:{value:seq.duration}});draw()
+ assert.equal(get('label').textContent,'機動堡壘')
+ get('reset').onclick();assert.equal(seq.time,0)
+})
