@@ -17,8 +17,14 @@ aside{position:absolute;bottom:4%;left:4%;font-size:12px;color:#48535f;pointer-e
 @media(max-width:1050px){aside{display:none}}
 @media(max-width:740px){header{flex-direction:column;text-align:center;gap:7px;top:12px}button{padding:9px 10px;font-size:12px}footer{bottom:13px;gap:7px}#go{min-width:93px}}
 @media(max-height:565px){header{flex-direction:row;top:6px}small,h1,aside{display:none}footer{bottom:6px;gap:3px}button{padding:6px 10px}header{justify-content:center}}
+#compare{margin:6px auto 0;display:flex;gap:0}
+#compare button{font-size:12px;min-width:92px;padding:6px 11px;border-radius:0}
+#compare button:first-child{border-radius:6px 0 0 6px}
+#compare button:last-child{border-radius:0 6px 6px 0}
+#compare [aria-pressed=true]{background:#182333;color:white}
+@media(max-height:565px){header>div{display:block}#compare{margin:0}#compare button{min-width:0;padding:6px;font-size:11px}header{gap:6px}}
 </style>
-<header><div><small id="series"></small><h1>MRX-009 Psycho Gundam</h1></div><nav><button id="front"></button><button id="side"></button><button id="back"></button><button id="reset"></button><button id="locale"></button></nav></header>
+<header><div><small id="series"></small><h1>MRX-009 Psycho Gundam</h1><nav id="compare"><button id="original"></button><button id="polished"></button></nav></div><nav><button id="front"></button><button id="side"></button><button id="back"></button><button id="reset"></button><button id="locale"></button></nav></header>
 <footer><div id="readout"><b id="number"></b><span id="label"></span></div>
 <datalist id="marks"></datalist><input list="marks" id="track" type="range" min="0" step="any">
 <nav><button id="prev">❮</button><button id="rev"></button><button id="go"></button><button id="next">❯</button><button id="speed">1×</button></nav></footer>
@@ -46,6 +52,13 @@ scene.add(new T.HemisphereLight(0xf6f8ff,0xe0d5cb,.96))
 function light(x,y,z,power,color){const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l)}
 light(-5,9,5,1.53,0xfff4df);light(6,4,-5,2.1,0xe3f3ff);light(3,2,6,.48,0xd1e7ff)
 const pose=build(T,scene)
+const applyFinish=preparePolish(T,scene.getObjectByName('MRX-009'),polishData)
+function selectFinish(value){
+ applyFinish(value)
+ $('original').setAttribute('aria-pressed',String(!value))
+ $('polished').setAttribute('aria-pressed',String(value))
+}
+selectFinish(true)
  const wings=['module.L','module.R'].map(n=>scene.getObjectByName(n))
  const clear=document.createElement('button')
  let isolate=false
@@ -86,7 +99,7 @@ function draw(){
 }
 function locale(){
  document.documentElement.lang=zh?'zh-Hant':'en'
- const copy={series:['WINDOW PLAYING  ·  VOL. II','櫥窗玩趣  ·  第二集'],locale:['繁','EN'],front:['Front','正面'],side:['Side','側面'],back:['Rear','背面'],reset:['Reset','重設'],rev:['Reverse','逆變形'],hint:['Drag to orbit · Scroll or pinch to zoom','拖曳旋轉 · 滾輪或雙指縮放']}
+ const copy={original:['Revision 3','第三版'],polished:['Polished','精修版'],series:['WINDOW PLAYING  ·  VOL. II','櫥窗玩趣  ·  第二集'],locale:['繁','EN'],front:['Front','正面'],side:['Side','側面'],back:['Rear','背面'],reset:['Reset','重設'],rev:['Reverse','逆變形'],hint:['Drag to orbit · Scroll or pinch to zoom','拖曳旋轉 · 滾輪或雙指縮放']}
  for(let id in copy)$(id).textContent=copy[id][+zh]
  for(let [id,en,tw] of [['prev','Previous step','上一步'],['next','Next step','下一步'],['track','Transformation','變形進度'],['speed','Playback speed','播放速度']]){
  $(id).title=zh?tw:en;$(id).setAttribute('aria-label',$(id).title)}
@@ -96,7 +109,7 @@ $('track').max=seq.duration
 $('marks').innerHTML=seq.marks.map(t=>'<option value="'+t+'"></option>').join('')
 $('track').oninput=e=>{seq.seek(+e.target.value);dirty=true}
 function toggle(){if(seq.direction)seq.pause();else{if(seq.time===seq.duration)seq.seek(0);seq.play()}}
-const actions={go:toggle,rev:()=>{if(seq.direction<0)seq.pause();else if(seq.time>0)seq.play(-1)},prev:()=>seq.play(-1,true),next:()=>seq.play(1,true),
+const actions={original:()=>selectFinish(false),polished:()=>selectFinish(true),go:toggle,rev:()=>{if(seq.direction<0)seq.pause();else if(seq.time>0)seq.play(-1)},prev:()=>seq.play(-1,true),next:()=>seq.play(1,true),
  speed:()=>{seq.speed=seq.speed===.25?1:seq.speed/2;$('speed').textContent=seq.speed+'×'},
  locale:()=>{zh=!zh;locale()},reset:()=>{yaw=.48;pitch=.19;zoom=1;isolate=false;seq.seek(0)}}
 for(const [id,a] of [['front',0],['side',Math.PI/2],['back',Math.PI]])actions[id]=()=>{yaw=a;pitch=.03}

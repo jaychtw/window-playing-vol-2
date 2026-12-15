@@ -69,3 +69,20 @@ test('blueprint landmarks and bilateral alignment at all manual stops',()=>{
   assert.ok(Math.abs(tip('L').y-tip('R').y)<1e-6)
  }
 })
+test('polish comparison preserves the timeline and reverses exactly',()=>{
+ const arm=scene.getObjectByName('arm.L').children[0]
+ const tip=scene.getObjectByName('horn.L')
+ const height=()=>tip.getWorldPosition(new T.Vector3()).y
+ for(const t of [0,...seq.marks,seq.duration*.54]){
+  get('original').onclick()
+  const base=sample(t),h=height(),mesh=arm.geometry
+  get('polished').onclick()
+  assert.equal(seq.time,t);draw()
+  assert.ok(height()<h)
+  assert.notEqual(arm.geometry,mesh)
+  assert.ok(Math.abs(arm.scale.x-1.06)<1e-5)
+  get('original').onclick()
+  assert.equal(seq.time,t);assert.equal(arm.geometry,mesh)
+  assert.deepEqual(sample(t),base)
+ }
+})
