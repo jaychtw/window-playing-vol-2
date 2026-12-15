@@ -69,3 +69,13 @@ test('blueprint landmarks and bilateral alignment at all manual stops',()=>{
   assert.ok(Math.abs(tip('L').y-tip('R').y)<1e-6)
  }
 })
+test('public version consistently uses the polished armor',()=>{
+ const arm=scene.getObjectByName('arm.L').children[0]
+ for(const t of [0,...seq.marks,seq.duration*.54]){
+  sample(t)
+  assert.ok(Math.abs(arm.scale.x-1.06)<1e-5)
+  assert.ok(arm.material.clearcoat>0)
+  assert.equal(arm.geometry.index,null)
+ }
+ assert.ok(!html.includes('id="compare"'))
+})

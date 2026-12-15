@@ -46,6 +46,7 @@ scene.add(new T.HemisphereLight(0xf6f8ff,0xe0d5cb,.96))
 function light(x,y,z,power,color){const l=new T.DirectionalLight(color,power);l.position.set(x,y,z);scene.add(l)}
 light(-5,9,5,1.53,0xfff4df);light(6,4,-5,2.1,0xe3f3ff);light(3,2,6,.48,0xd1e7ff)
 const pose=build(T,scene)
+preparePolish(T,scene.getObjectByName('MRX-009'),polishData)(true)
  const wings=['module.L','module.R'].map(n=>scene.getObjectByName(n))
  const clear=document.createElement('button')
  let isolate=false
